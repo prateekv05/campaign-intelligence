@@ -1,0 +1,118 @@
+import { loadDataset } from "@/lib/data";
+import { createContext, type Metrics, type Ratio } from "@/lib/metrics";
+import { count, money, monthLabel, pct } from "@/lib/format";
+import { buildWhy, comparableMonths, isSmallSample, pickMonth, previousMonth } from "@/lib/why";
+import { NoData } from "@/components/NoData";
+import { FunnelChart } from "@/components/perf/Funnel";
+import { MetricsTable } from "@/components/perf/MetricsTable";
+import { MonthPicker } from "@/components/why/MonthPicker";
+import { SmallSample } from "@/components/why/parts";
+
+// Each funnel step and the rate that leads into it (docs/METRICS.md).
+const STAGES: { key: keyof Metrics; label: string; rate?: keyof Metrics; rateLabel?: string; den?: keyof Metrics }[] = [
+  { key: "leads", label: "Leads" },
+  { key: "qualified", label: "Qualified", rate: "qualification_rate", rateLabel: "qualification rate", den: "leads" },
+  { key: "appointments", label: "Appointments", rate: "appointment_rate", rateLabel: "appointment rate", den: "qualified" },
+  { key: "shown", label: "Shown", rate: "show_rate", rateLabel: "show rate", den: "appointments" },
+  { key: "sales", label: "Attributed sales", rate: "close_rate", rateLabel: "close rate", den: "shown" },
+];
+
+// Performance screen (docs/UX.md): spend, leads, appointments and sales by channel and campaign, and the funnel. All computed.
+export default async function Performance({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+  const { data, issues } = loadDataset();
+  const ctx = createContext(data);
+  const months = comparableMonths(ctx);
+  const month = pickMonth(months, (await searchParams).month);
+  if (!month) return <NoData title="Performance" issues={issues.length} />;
+
+  const r = buildWhy(ctx, month);
+  const o = monthLabel(r.compare_month);
+  const n = monthLabel(month);
+  const stages = STAGES.map((s) => ({ stage: s.label, old: r.old.total[s.key] as number, new: r.new.total[s.key] as number }));
+  const channels = Object.entries(r.new.by_channel).map(([name, m]) => ({ id: name, name, m }));
+  const campaigns = Object.entries(r.new.by_campaign)
+    .map(([id, m]) => ({ id, name: m.campaign_name, note: m.channel, m }))
+    .sort((a, b) => b.m.spend - a.m.spend);
+  const u = r.new.unattributed;
+
+  return (
+    <div className="space-y-8">
+      <header className="space-y-3">
+        <h1 className="text-2xl font-semibold">Performance</h1>
+        <MonthPicker months={months} selected={month} compare={previousMonth(month)} />
+        <p className="text-sm text-slate-600">
+          {n}, with {o} for comparison. Rates are activity ratios within each month, not a cohort followed over time. Attribution is single-source: the campaign on the lead.
+        </p>
+      </header>
+
+      <section aria-labelledby="funnel" className="space-y-3">
+        <h2 id="funnel" className="text-lg font-semibold">Funnel</h2>
+        <FunnelChart stages={stages} oldLabel={o} newLabel={n} />
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b text-left text-slate-600">
+              <th className="py-1 pr-3">Stage</th><th className="pr-3 text-right">{o}</th><th className="pr-3 text-right">{n}</th>
+              <th className="pr-3">Step rate</th><th className="pr-3 text-right">{o}</th><th className="text-right">{n}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STAGES.map((s) => {
+              const small = s.den ? isSmallSample([r.old.total[s.den] as number, r.new.total[s.den] as number, r.old.total[s.key] as number, r.new.total[s.key] as number]) : false;
+              return (
+                <tr key={s.key} className="border-b border-slate-100">
+                  <td className="py-1 pr-3">{s.label}</td>
+                  <td className="pr-3 text-right tabular-nums">{count(r.old.total[s.key] as number)}</td>
+                  <td className="pr-3 text-right tabular-nums">{count(r.new.total[s.key] as number)}</td>
+                  <td className="pr-3 text-slate-600">{s.rateLabel ?? ""}{small && <SmallSample />}</td>
+                  <td className="pr-3 text-right tabular-nums">{s.rate ? pct(r.old.total[s.rate] as Ratio) : ""}</td>
+                  <td className="text-right tabular-nums">{s.rate ? pct(r.new.total[s.rate] as Ratio) : ""}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="text-sm text-slate-600">
+          Spend {money(r.new.total.spend)} in {n} against {money(r.old.total.spend)} in {o}. Not in these numbers: {count(u.leads)} leads with no campaign,{" "}
+          {count(u.sales)} sales not linked to a campaign (walk-in or unmatched), and {count(u.leads_status_blank)} attributed leads with a blank CRM status
+          (counted as not qualified in the rates).
+        </p>
+      </section>
+
+      <section aria-labelledby="by-channel" className="space-y-3">
+        <h2 id="by-channel" className="text-lg font-semibold">By channel, {n}</h2>
+        <MetricsTable rows={channels} total={r.new.total} caption={`Metrics by channel, ${n}`} />
+        <p className="text-sm text-slate-600">SEO and marketplace spend are program fees, not auction spend, so their costs are not comparable with paid search or Meta.</p>
+      </section>
+
+      <section aria-labelledby="by-campaign" className="space-y-3">
+        <h2 id="by-campaign" className="text-lg font-semibold">By campaign, {n}</h2>
+        <MetricsTable rows={campaigns} total={r.new.total} caption={`Metrics by campaign, ${n}`} />
+      </section>
+
+      <section aria-labelledby="by-model" className="space-y-3">
+        <h2 id="by-model" className="text-lg font-semibold">By vehicle model</h2>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b text-left text-slate-600">
+              <th className="py-1 pr-3">Model</th>
+              <th className="pr-3 text-right">Units available, {o}</th><th className="pr-3 text-right">Units available, {n}</th>
+              <th className="pr-3 text-right">Leads asking, {n}</th><th className="text-right">Vehicles sold, {n}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.models_new.map((m) => (
+              <tr key={m.model} className="border-b border-slate-100">
+                <td className="py-1 pr-3">{m.model}</td>
+                <td className="pr-3 text-right tabular-nums">{count(r.models_old.find((x) => x.model === m.model)?.units_available ?? null)}</td>
+                <td className="pr-3 text-right tabular-nums">{count(m.units_available)}</td>
+                <td className="pr-3 text-right tabular-nums">{count(m.leads_interest)}</td>
+                <td className="text-right tabular-nums">{count(m.units_sold)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="text-sm text-slate-600">Leads asking counts attributed leads only. Vehicles sold counts every sale, attributed or not.</p>
+      </section>
+    </div>
+  );
+}

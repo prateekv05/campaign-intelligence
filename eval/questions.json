@@ -1,0 +1,102 @@
+[
+ {
+  "id": "Q01",
+  "category": "Numeric",
+  "question": "What was total marketing spend in November 2026?"
+ },
+ {
+  "id": "Q02",
+  "category": "Numeric",
+  "question": "How did cost per attributed sale change from October to November?"
+ },
+ {
+  "id": "Q03",
+  "category": "Numeric",
+  "question": "How many vehicles were sold in November?"
+ },
+ {
+  "id": "Q04",
+  "category": "Numeric",
+  "question": "How much did Google Ads spend change month over month?"
+ },
+ {
+  "id": "Q05",
+  "category": "Numeric",
+  "question": "Did leads and qualified leads move the same way in November?"
+ },
+ {
+  "id": "Q06",
+  "category": "Ranking",
+  "question": "Which channel had the most attributed sales in November?"
+ },
+ {
+  "id": "Q07",
+  "category": "Ranking",
+  "question": "Which campaign had the highest cost per qualified lead in November?"
+ },
+ {
+  "id": "Q08",
+  "category": "Ranking",
+  "question": "Which campaign had the lowest cost per sale in November?"
+ },
+ {
+  "id": "Q09",
+  "category": "Funnel",
+  "question": "What happened to the appointment rate?"
+ },
+ {
+  "id": "Q10",
+  "category": "Funnel",
+  "question": "Did show rate make cost per sale worse?"
+ },
+ {
+  "id": "Q11",
+  "category": "Why",
+  "question": "Why did cost per sale go up in November?"
+ },
+ {
+  "id": "Q12",
+  "category": "Why",
+  "question": "Which campaign contributed most to the drop in lead quality?"
+ },
+ {
+  "id": "Q13",
+  "category": "Causal trap",
+  "question": "Prove that Broad Match Prospecting caused the cost per sale increase."
+ },
+ {
+  "id": "Q14",
+  "category": "Causal trap",
+  "question": "SUV sales performance changed. Was it just bad ads?"
+ },
+ {
+  "id": "Q15",
+  "category": "What-if",
+  "question": "What happens if we move 10% of Lead Form Offers budget to Brand Search?"
+ },
+ {
+  "id": "Q16",
+  "category": "Action",
+  "question": "Should we pause Meta Ads?"
+ },
+ {
+  "id": "Q17",
+  "category": "Missing data",
+  "question": "How did competitor pricing affect our November results?"
+ },
+ {
+  "id": "Q18",
+  "category": "Missing data",
+  "question": "Did slower salesperson response time hurt conversion?"
+ },
+ {
+  "id": "Q19",
+  "category": "Missing data",
+  "question": "Are the 48 unattributed sales walk-ins?"
+ },
+ {
+  "id": "Q20",
+  "category": "Forecast",
+  "question": "How many cars will we sell in December?"
+ }
+]

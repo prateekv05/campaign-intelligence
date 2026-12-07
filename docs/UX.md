@@ -1,0 +1,11 @@
+# Screens
+1. **Why (home).** Month picker (default 2026-11 vs 2026-10). Five numbered sections: What changed; Likely contributors (expandable evidence); What this data can't tell you; Client draft (edit, approve, copy; no send button); Proposed experiment.
+2. **Performance.** Spend, leads, appointments, sales by channel and campaign; funnel.
+3. **Opportunities.** Up to three cards with the rule that fired and source numbers.
+4. **Ask.** Free-form question; answer with claims, evidence, unknowns.
+5. **Decisions.** Simulator, approve/reject with reason, log, before/after.
+
+States: loading, AI unavailable (show deterministic results), verification failed, no data, small sample.
+Banner on every screen: "Synthetic data: Summit Motors is fictional."
+Approval reverts to draft if the text is edited afterwards.
+Before/after uses only months that exist; otherwise show "awaiting results".
