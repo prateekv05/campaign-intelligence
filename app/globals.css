@@ -26,3 +26,9 @@ body {
   .btn-primary { @apply rounded-full bg-brand px-4 py-1.5 text-white disabled:opacity-50; }
   .field { @apply rounded-xl border border-slate-300 bg-white; }
 }
+
+/* Landing page entrance: runs once, and not at all for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }

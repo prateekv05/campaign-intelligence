@@ -4,16 +4,9 @@ import { usePathname } from "next/navigation";
 import { Nav } from "@/components/Nav";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
 
-// The tool screens get the sidebar; the landing page ("/") stands alone but keeps the synthetic data label.
+// The tool screens get the sidebar; the landing page ("/") stands alone but carries its own synthetic data label.
 export function Shell({ children }: { children: React.ReactNode }) {
-  if (usePathname() === "/") {
-    return (
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 p-3">
-        <SyntheticBanner />
-        <main>{children}</main>
-      </div>
-    );
-  }
+  if (usePathname() === "/") return <>{children}</>;
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-4 p-3 md:flex-row">
       <aside className="card flex shrink-0 flex-col gap-3 md:sticky md:top-3 md:h-[calc(100vh-1.5rem)] md:w-52">

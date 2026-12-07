@@ -30,7 +30,7 @@ A front page for a general audience, so someone arriving cold understands what t
 
 ## Builder's calls
 - The screen navigation is hidden on the landing page; the synthetic data banner stays.
-- Reuse the existing colors, type and button styles. No images or animation.
+- Reuse the existing colors, type and button styles. Images are screenshots of the app; one entrance animation. Layout follows the reference https://heroui.pro.
 - The page is static: it loads no data and calls no model.
 - Wording follows the project rules: "contributed to" and "may be", never causation.
 
