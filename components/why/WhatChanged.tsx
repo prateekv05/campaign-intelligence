@@ -1,3 +1,4 @@
+import { Info } from "@/components/Info";
 import { count, money, monthLabel, pct, signedPct } from "@/lib/format";
 import type { ChangeRow, WhyReport } from "@/lib/why";
 import { SmallSample } from "./parts";
@@ -36,7 +37,7 @@ export function WhatChanged({ report }: { report: WhyReport }) {
           <tbody>
             {report.changes.map((r) => (
               <tr key={r.key} className="border-b border-slate-100">
-                <td className="py-1 pr-3">{r.label}{r.small_sample && <SmallSample />}</td>
+                <td className="py-1 pr-3">{r.label}<Info term={r.key} label={r.label} />{r.small_sample && <SmallSample />}</td>
                 <td className="pr-3 text-right tabular-nums">{show(r.kind, r.old, r.key)}</td>
                 <td className="pr-3 text-right tabular-nums">{show(r.kind, r.new, r.key)}</td>
                 <td className="pr-3 text-right tabular-nums">{diffText(r)}</td>

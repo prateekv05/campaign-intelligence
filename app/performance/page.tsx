@@ -1,3 +1,4 @@
+import { Info } from "@/components/Info";
 import { loadDataset } from "@/lib/data";
 import { createContext, monthlyTrend, type Metrics, type Ratio } from "@/lib/metrics";
 import { count, money, monthLabel, pct } from "@/lib/format";
@@ -55,20 +56,20 @@ export default async function Performance({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
         <ChartCard
-          title="Cost per sale by month" type="area" money data={trend}
+          title="Cost per sale by month" term="chart_cost_per_sale" type="area" money data={trend}
           series={[{ key: "cost_per_sale", name: "Cost per sale", color: "var(--color-brand-light)" }]}
           note={fewSales.length > 0 ? `Small sample (under ${MIN_EVENTS} attributed sales): ${fewSales.join(", ")}.` : undefined}
         />
         <ChannelSpend rows={spendByChannel} compareLabel={o} />
       </div>
       <ChartCard
-        title="Leads and qualified leads by month" type="line" data={trend}
+        title="Leads and qualified leads by month" term="chart_leads" type="line" data={trend}
         series={[{ key: "leads", name: "Leads", color: "var(--color-muted)" }, { key: "qualified", name: "Qualified", color: "var(--color-brand)" }]}
         note="Leads with a blank CRM status are counted as not qualified."
       />
 
       <section aria-labelledby="funnel" className="card space-y-3 overflow-x-auto">
-        <h2 id="funnel" className="text-lg font-semibold">Funnel</h2>
+        <h2 id="funnel" className="text-lg font-semibold">Funnel<Info term="chart_funnel" label="Funnel" /></h2>
         <FunnelChart stages={stages} oldLabel={o} newLabel={n} />
         <table className="w-full text-sm">
           <thead>
@@ -85,7 +86,7 @@ export default async function Performance({ searchParams }: { searchParams: Prom
                   <td className="py-1 pr-3">{s.label}</td>
                   <td className="pr-3 text-right tabular-nums">{count(r.old.total[s.key] as number)}</td>
                   <td className="pr-3 text-right tabular-nums">{count(r.new.total[s.key] as number)}</td>
-                  <td className="pr-3 text-slate-600">{s.rateLabel ?? ""}{small && <SmallSample />}</td>
+                  <td className="pr-3 text-slate-600">{s.rateLabel ?? ""}{s.rate && <Info term={s.rate} label={s.rateLabel ?? s.label} />}{small && <SmallSample />}</td>
                   <td className="pr-3 text-right tabular-nums">{s.rate ? pct(r.old.total[s.rate] as Ratio) : ""}</td>
                   <td className="text-right tabular-nums">{s.rate ? pct(r.new.total[s.rate] as Ratio) : ""}</td>
                 </tr>
@@ -117,8 +118,8 @@ export default async function Performance({ searchParams }: { searchParams: Prom
           <thead>
             <tr className="border-b text-left text-slate-600">
               <th className="py-1 pr-3">Model</th>
-              <th className="pr-3 text-right">Units available, {o}</th><th className="pr-3 text-right">Units available, {n}</th>
-              <th className="pr-3 text-right">Leads asking, {n}</th><th className="text-right">Vehicles sold, {n}</th>
+              <th className="pr-3 text-right">Units available, {o}<Info term="units_available" label="Units available" /></th><th className="pr-3 text-right">Units available, {n}<Info term="units_available" label="Units available" /></th>
+              <th className="pr-3 text-right">Leads asking, {n}<Info term="leads_asking" label="Leads asking" /></th><th className="text-right">Vehicles sold, {n}<Info term="units_sold" label="Vehicles sold" /></th>
             </tr>
           </thead>
           <tbody>

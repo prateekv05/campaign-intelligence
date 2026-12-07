@@ -1,3 +1,4 @@
+import { Info } from "@/components/Info";
 import { money } from "@/lib/format";
 
 export interface ChannelRow { label: string; old: number | null; new: number }
@@ -8,7 +9,7 @@ export function ChannelSpend({ rows, compareLabel }: { rows: ChannelRow[]; compa
   const max = sorted[0]?.new || 1;
   return (
     <div className="card">
-      <h2 className="font-medium">Spend by channel</h2>
+      <h2 className="font-medium">Spend by channel<Info term="chart_channel" label="Spend by channel" /></h2>
       <p className="text-xs text-slate-600">SEO and marketplace spend are program fees, not auction spend.</p>
       <ul className="divide-y divide-slate-100">
         {sorted.map((r) => (

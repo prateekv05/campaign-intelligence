@@ -1,3 +1,4 @@
+import { Info } from "@/components/Info";
 import { money, monthLabel } from "@/lib/format";
 import { waterfall } from "@/lib/metrics";
 import type { WhyReport } from "@/lib/why";
@@ -32,7 +33,7 @@ export function Waterfall({ report }: { report: WhyReport }) {
     <figure className="space-y-2">
       <figcaption className="text-sm text-slate-600">
         Cost per sale, month to month. Coral steps contributed to a higher cost, green steps to a lower one.
-        Dollar steps split the change by each factor&apos;s share: arithmetic accounting, not proof of cause.
+        Dollar steps split the change by each factor&apos;s share: arithmetic accounting, not proof of cause.<Info term="chart_waterfall" label="this chart" />
       </figcaption>
       <div className="overflow-x-auto"><WaterfallChart bars={bars} /></div>
       <ul className="sr-only">{bars.map((b) => <li key={b.name}>{fullName[b.name] ?? b.name}: {b.text}</li>)}</ul>

@@ -1,13 +1,14 @@
 "use client";
+import { Info } from "@/components/Info";
 import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 // Charts only: every number is computed on the server and passed in.
 export interface Series { key: string; name: string; color: string }
 export type Row = Record<string, string | number | null>;
 
-interface Props { title: string; note?: string; type: "line" | "area"; data: Row[]; series: Series[]; money?: boolean }
+interface Props { title: string; term: string; note?: string; type: "line" | "area"; data: Row[]; series: Series[]; money?: boolean }
 
-export function ChartCard({ title, note, type, data, series, money = false }: Props) {
+export function ChartCard({ title, term, note, type, data, series, money = false }: Props) {
   const fmt = (v: unknown) =>
     typeof v === "number" ? `${money ? "$" : ""}${v.toLocaleString("en-US", { maximumFractionDigits: 0 })}` : "not available";
   const axes = [
@@ -19,7 +20,7 @@ export function ChartCard({ title, note, type, data, series, money = false }: Pr
   ];
   return (
     <figure className="card min-w-0">
-      <figcaption className="mb-2 font-medium">{title}</figcaption>
+      <figcaption className="mb-2 font-medium">{title}<Info term={term} label={title} /></figcaption>
       <div className="h-56 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           {type === "line" ? (

@@ -1,3 +1,4 @@
+import { Info } from "@/components/Info";
 import { count, decimal, money, monthLabel, pct, signedPct } from "@/lib/format";
 import type { FactorEvidence, WhyReport } from "@/lib/why";
 import { SmallSample } from "./parts";
@@ -75,8 +76,8 @@ export function Contributors({ report }: { report: WhyReport }) {
             <thead>
               <tr className="border-b text-left text-slate-600">
                 <th className="py-1 pr-3">Campaign</th><th className="pr-3 text-right">Spend</th><th className="pr-3 text-right">Spend change</th>
-                <th className="pr-3 text-right">Share</th><th className="pr-3 text-right">Leads</th><th className="pr-3 text-right">Qualified</th>
-                <th className="pr-3 text-right">Cost / qualified</th><th className="pr-3 text-right">Sales</th><th className="text-right">No status</th>
+                <th className="pr-3 text-right">Share<Info term="spend_share" label="Share" /></th><th className="pr-3 text-right">Leads</th><th className="pr-3 text-right">Qualified<Info term="qualified" label="Qualified" /></th>
+                <th className="pr-3 text-right">Cost / qualified<Info term="cost_per_qualified_lead" label="Cost / qualified" /></th><th className="pr-3 text-right">Sales<Info term="sales" label="Sales" /></th><th className="text-right">No status<Info term="blank_status" label="No status" /></th>
               </tr>
             </thead>
             <tbody>

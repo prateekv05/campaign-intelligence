@@ -1,3 +1,4 @@
+import { Info } from "@/components/Info";
 import { count, money, pct } from "@/lib/format";
 import type { Metrics } from "@/lib/metrics";
 import { MIN_EVENTS } from "@/lib/why";
@@ -15,9 +16,9 @@ export function MetricsTable({ rows, total, caption }: { rows: MetricsRow[]; tot
         <thead>
           <tr className="border-b text-left text-slate-600">
             <th className="py-1 pr-3">Name</th>
-            <th className="pr-3 text-right">Spend</th><th className="pr-3 text-right">Leads</th><th className="pr-3 text-right">Qualified</th>
-            <th className="pr-3 text-right">Appts</th><th className="pr-3 text-right">Shown</th><th className="pr-3 text-right">Sales</th>
-            <th className="pr-3 text-right">Cost / qualified lead</th><th className="pr-3 text-right">Cost / sale</th><th className="text-right">Qual. rate</th>
+            <th className="pr-3 text-right">Spend<Info term="spend" label="Spend" /></th><th className="pr-3 text-right">Leads<Info term="leads" label="Leads" /></th><th className="pr-3 text-right">Qualified<Info term="qualified" label="Qualified" /></th>
+            <th className="pr-3 text-right">Appts<Info term="appointments" label="Appts" /></th><th className="pr-3 text-right">Shown<Info term="shown" label="Shown" /></th><th className="pr-3 text-right">Sales<Info term="sales" label="Sales" /></th>
+            <th className="pr-3 text-right">Cost / qualified lead<Info term="cost_per_qualified_lead" label="Cost / qualified lead" /></th><th className="pr-3 text-right">Cost / sale<Info term="cost_per_sale" label="Cost / sale" /></th><th className="text-right">Qual. rate<Info term="qualification_rate" label="Qual. rate" /></th>
           </tr>
         </thead>
         <tbody>
