@@ -26,7 +26,7 @@ function Factor({ f, r }: { f: FactorEvidence; r: WhyReport }) {
   const negative = withShare && (f.share as number) < 0;
   const val = (v: number | null) => (f.key === "spend_per_lead" ? money(v, 2) : decimal(v));
   return (
-    <li className="rounded border border-slate-200 p-3">
+    <li className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
       <details>
         <summary className="cursor-pointer">
           <strong>{f.label}</strong>{" "}

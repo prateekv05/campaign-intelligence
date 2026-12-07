@@ -16,14 +16,14 @@ export function Nav() {
   const month = useSearchParams().get("month");
   const query = month ? `?month=${encodeURIComponent(month)}` : "";
   return (
-    <nav aria-label="Screens" className="border-b border-slate-200">
-      <ul className="mx-auto flex max-w-5xl gap-1 px-6 text-sm">
+    <nav aria-label="Screens" >
+      <ul className="flex flex-wrap gap-1 text-sm md:flex-col">
         {LINKS.map((l) => {
           const current = path === l.href;
           return (
             <li key={l.href}>
               <Link href={`${l.href}${query}`} aria-current={current ? "page" : undefined}
-                className={`inline-block border-b-2 px-3 py-2 ${current ? "border-slate-900 font-semibold" : "border-transparent text-slate-600 hover:text-slate-900"}`}>
+                className={`block rounded-xl px-3 py-2 ${current ? "bg-brand font-semibold text-white" : "text-slate-600 hover:bg-slate-100"}`}>
                 {l.label}
               </Link>
             </li>

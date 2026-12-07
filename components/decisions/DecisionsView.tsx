@@ -12,12 +12,12 @@ export function DecisionsView({ month, campaigns, history }: { month: string; ca
 
   return (
     <>
-      <section aria-labelledby="sim" className="space-y-3">
+      <section aria-labelledby="sim" className="card space-y-3 overflow-x-auto">
         <h2 id="sim" className="text-lg font-semibold">Budget simulator</h2>
         {/* key resets the inputs when the baseline month changes */}
         <BudgetSimulator key={month} month={month} campaigns={campaigns} onRecorded={(d) => setLog((prev) => [d, ...(prev ?? [])])} />
       </section>
-      <section aria-labelledby="log" className="space-y-3">
+      <section aria-labelledby="log" className="card space-y-3 overflow-x-auto">
         <h2 id="log" className="text-lg font-semibold">Decision log</h2>
         <p className="text-sm text-slate-600">Kept in this browser only. Experiment decisions are made on the Why screen. Nothing here changes an ad account.</p>
         {log === null

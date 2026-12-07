@@ -8,9 +8,9 @@ import { SmallSample } from "@/components/why/parts";
 
 function Card({ op, rank }: { op: Opportunity; rank: number }) {
   return (
-    <li className="space-y-2 rounded border border-slate-200 p-4">
+    <li className="space-y-2 card">
       <h2 className="text-lg font-semibold">
-        <span className="mr-2 inline-block rounded-full bg-slate-900 px-2 text-sm text-white">{rank}</span>
+        <span className="mr-2 inline-block rounded-full bg-brand px-2 text-sm text-white">{rank}</span>
         {op.subject}
         <span className="ml-2 text-sm font-normal text-slate-600">{op.subject_kind}</span>
         {op.small_sample && <SmallSample />}
@@ -45,7 +45,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6">
       <header className="space-y-3">
-        <h1 className="text-2xl font-semibold">Opportunities</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Opportunities</h1>
         <MonthPicker months={months} selected={month} compare={previousMonth(month)} />
         <p className="text-sm text-slate-600">
           Three fixed rules check every campaign and vehicle model. {plural(r.opportunities.length, "finding")} fired for {monthLabel(month)};

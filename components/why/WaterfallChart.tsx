@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, XAx
 
 export interface WaterfallBar { name: string; range: [number, number]; text: string; kind: "total" | "up" | "down" }
 
-const FILL: Record<WaterfallBar["kind"], string> = { total: "#0f172a", up: "#b45309", down: "#0f766e" };
+const FILL: Record<WaterfallBar["kind"], string> = { total: "var(--color-brand)", up: "var(--color-coral)", down: "var(--color-brand-light)" };
 
 // Chart only: values and wording are prepared on the server. A hidden list carries the same text for screen readers.
 export function WaterfallChart({ bars }: { bars: WaterfallBar[] }) {

@@ -62,10 +62,10 @@ export function DecisionLog({ log, history, names }: { log: Decision[]; history:
   if (log.length === 0) return <p className="text-sm text-slate-600">No decisions recorded in this browser yet.</p>;
   return (
     <div className="space-y-3 text-sm">
-      <button type="button" onClick={exportJson} className="rounded border border-slate-300 px-3 py-1">Export JSON</button>
+      <button type="button" onClick={exportJson} className="btn">Export JSON</button>
       <ol className="space-y-3">
         {log.map((d) => (
-          <li key={d.id} className="space-y-2 rounded border border-slate-200 p-3">
+          <li key={d.id} className="space-y-2 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
             <h3 className="font-semibold">
               <span className={d.verdict === "approved" ? "text-green-800" : "text-red-800"}>{d.verdict === "approved" ? "Approved" : "Rejected"}</span>: {d.title}
             </h3>

@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 export function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={`why-${n}`} className="space-y-3">
+    <section aria-labelledby={`why-${n}`} className="card space-y-3">
       <h2 id={`why-${n}`} className="text-lg font-semibold">
-        <span className="mr-2 inline-block rounded-full bg-slate-900 px-2 text-sm text-white">{n}</span>
+        <span className="mr-2 inline-block rounded-full bg-brand px-2 text-sm text-white">{n}</span>
         {title}
       </h2>
       {children}

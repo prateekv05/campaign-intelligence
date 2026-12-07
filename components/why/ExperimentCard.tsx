@@ -25,18 +25,18 @@ export function ExperimentCard({ experiment, month }: { experiment: Experiment; 
   return (
     <div className="space-y-2">
       <p className="text-sm">Status: <strong className={verdict === "approved" ? "text-green-800" : "text-slate-700"}>{verdict === null ? "Draft, not approved" : verdict === "approved" ? "Approved" : "Rejected"}</strong></p>
-      <dl className="space-y-2 rounded border border-slate-200 p-3 text-sm">
+      <dl className="space-y-2 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm text-sm">
         <div>
           <dt className="font-medium"><label htmlFor="hypothesis">Hypothesis</label></dt>
-          <dd><textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => { setHypothesis(e.target.value); setVerdict(null); }} className="w-full rounded border border-slate-300 p-2" /></dd>
+          <dd><textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => { setHypothesis(e.target.value); setVerdict(null); }} className="w-full field p-2" /></dd>
         </div>
         {FIELDS.map(([k, label]) => <div key={k}><dt className="font-medium">{label}</dt><dd>{experiment[k]}</dd></div>)}
       </dl>
       <div className="flex flex-wrap gap-2 text-sm">
         {experiment.campaign_id !== null && (
-          <button type="button" onClick={refine} disabled={ai.state.kind === "loading"} className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50">Refine hypothesis with AI</button>
+          <button type="button" onClick={refine} disabled={ai.state.kind === "loading"} className="btn">Refine hypothesis with AI</button>
         )}
-        <button type="button" onClick={() => { setHypothesis(experiment.hypothesis); setVerdict(null); }} className="rounded border border-slate-300 px-3 py-1">Reset to template</button>
+        <button type="button" onClick={() => { setHypothesis(experiment.hypothesis); setVerdict(null); }} className="btn">Reset to template</button>
       </div>
       <AiNotice state={ai.state} />
       <DecisionForm

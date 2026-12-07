@@ -24,10 +24,10 @@ export function DecisionForm({ id, subject, onRecorded, disabled = false }: {
   return (
     <div className="space-y-2 text-sm">
       <label htmlFor={id} className="block font-medium">Reason (required)</label>
-      <textarea id={id} rows={2} value={reason} onChange={(e) => { setReason(e.target.value); setMessage(null); }} className="w-full rounded border border-slate-300 p-2" />
+      <textarea id={id} rows={2} value={reason} onChange={(e) => { setReason(e.target.value); setMessage(null); }} className="w-full field p-2" />
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => record("approved")} disabled={disabled || reason.trim() === ""} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">Approve</button>
-        <button type="button" onClick={() => record("rejected")} disabled={disabled || reason.trim() === ""} className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50">Reject</button>
+        <button type="button" onClick={() => record("approved")} disabled={disabled || reason.trim() === ""} className="btn-primary">Approve</button>
+        <button type="button" onClick={() => record("rejected")} disabled={disabled || reason.trim() === ""} className="btn">Reject</button>
         {message && <span role="status" className="self-center text-slate-600">{message}</span>}
       </div>
     </div>

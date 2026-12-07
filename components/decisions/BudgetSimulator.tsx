@@ -73,7 +73,7 @@ export function BudgetSimulator({ month, campaigns, onRecorded }: { month: strin
                   type="number" min={0} step={100} aria-label={`Proposed spend for ${c.name}`} aria-invalid={parsed(c) === null}
                   value={spend[c.id] ?? String(Math.round(c.base.spend * 100) / 100)}
                   onChange={(ev) => setSpend({ ...spend, [c.id]: ev.target.value })}
-                  className="w-28 rounded border border-slate-300 px-2 py-0.5 text-right aria-invalid:border-red-600"
+                  className="w-28 field px-2 py-0.5 text-right aria-invalid:border-red-600"
                 />
               </td>
               <td className="text-right tabular-nums">{rows[i]?.projected ? expected(rows[i].projected.leads) : "not available"}</td>
@@ -85,7 +85,7 @@ export function BudgetSimulator({ month, campaigns, onRecorded }: { month: strin
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="elasticity">Elasticity e: <strong>{e.toFixed(1)}</strong></label>
         <input id="elasticity" type="range" min={0.1} max={1.2} step={0.1} value={e} onChange={(ev) => setE(Number(ev.target.value))} />
-        <button type="button" onClick={() => { setSpend({}); setE(DEFAULT_ELASTICITY); }} className="rounded border border-slate-300 px-3 py-1">Reset</button>
+        <button type="button" onClick={() => { setSpend({}); setE(DEFAULT_ELASTICITY); }} className="btn">Reset</button>
       </div>
       <table className="w-full">
         <caption className="pb-1 text-left font-medium">Account totals, attributed records only</caption>

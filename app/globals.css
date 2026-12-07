@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+/* One place for the look: colours, then the few shapes every screen shares. */
+@theme static {
+  --color-brand: #1f4a42;
+  --color-brand-light: #3d7d67;
+  --color-coral: #ee6c4d;
+  --color-canvas: #f6f4ef;
+  --color-muted: #94a3b8;
+}
+
+body {
+  background:
+    radial-gradient(520px 340px at 55% 0, #f8dcc4, transparent),
+    radial-gradient(420px 380px at 95% 25%, #d3eee3, transparent),
+    radial-gradient(360px 360px at 0 65%, #fbeec2, transparent),
+    var(--color-canvas);
+  background-attachment: fixed;
+  min-height: 100vh;
+  accent-color: var(--color-brand);
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-white p-4 shadow-sm; }
+  .btn { @apply rounded-full border border-slate-300 bg-white px-4 py-1.5 disabled:opacity-50; }
+  .btn-primary { @apply rounded-full bg-brand px-4 py-1.5 text-white disabled:opacity-50; }
+  .field { @apply rounded-xl border border-slate-300 bg-white; }
+}

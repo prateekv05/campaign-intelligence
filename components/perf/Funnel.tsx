@@ -14,8 +14,8 @@ export function FunnelChart({ stages, oldLabel, newLabel }: { stages: FunnelStag
           <YAxis tick={{ fontSize: 12 }} />
           <Tooltip formatter={(v) => (typeof v === "number" ? v.toLocaleString("en-US") : String(v))} />
           <Legend />
-          <Bar dataKey="old" name={oldLabel} fill="#94a3b8" />
-          <Bar dataKey="new" name={newLabel} fill="#0f172a" />
+          <Bar dataKey="old" name={oldLabel} fill="var(--color-muted)" />
+          <Bar dataKey="new" name={newLabel} fill="var(--color-brand)" />
         </BarChart>
       </ResponsiveContainer>
     </div>

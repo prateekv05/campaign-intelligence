@@ -38,9 +38,9 @@ export function AskBox({ month, fallback }: { month: string; fallback: string[] 
       <form onSubmit={submit} className="space-y-2">
         <label htmlFor="question" className="block text-sm font-medium">Question about {monthLabel(month)}</label>
         <textarea id="question" value={question} maxLength={MAX_CHARS} rows={3} onChange={(e) => setQuestion(e.target.value)}
-          className="w-full rounded border border-slate-300 p-2 text-sm" placeholder="For example: Which channel had the most qualified leads?" />
+          className="w-full field p-2 text-sm" placeholder="For example: Which channel had the most qualified leads?" />
         <div className="flex items-center gap-3">
-          <button type="submit" disabled={state.kind === "loading" || question.trim() === ""} className="rounded bg-slate-900 px-3 py-1 text-sm text-white disabled:opacity-50">Ask</button>
+          <button type="submit" disabled={state.kind === "loading" || question.trim() === ""} className="btn-primary text-sm">Ask</button>
           <span className="text-xs text-slate-500">{question.length}/{MAX_CHARS}</span>
         </div>
       </form>

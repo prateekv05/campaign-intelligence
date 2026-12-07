@@ -1,11 +1,11 @@
 "use client";
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 // Charts only: every number is computed on the server and passed in.
 export interface Series { key: string; name: string; color: string }
 export type Row = Record<string, string | number | null>;
 
-interface Props { title: string; note?: string; type: "line" | "bar"; data: Row[]; series: Series[]; money?: boolean }
+interface Props { title: string; note?: string; type: "line" | "area"; data: Row[]; series: Series[]; money?: boolean }
 
 export function ChartCard({ title, note, type, data, series, money = false }: Props) {
   const fmt = (v: unknown) =>
@@ -18,7 +18,7 @@ export function ChartCard({ title, note, type, data, series, money = false }: Pr
     <Legend key="legend" itemSorter={null} />,
   ];
   return (
-    <figure className="min-w-0 rounded border border-slate-200 p-3">
+    <figure className="card min-w-0">
       <figcaption className="mb-2 font-medium">{title}</figcaption>
       <div className="h-56 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
@@ -28,10 +28,10 @@ export function ChartCard({ title, note, type, data, series, money = false }: Pr
               {series.map((s) => <Line key={s.key} dataKey={s.key} name={s.name} stroke={s.color} strokeWidth={2} isAnimationActive={false} />)}
             </LineChart>
           ) : (
-            <BarChart data={data}>
+            <AreaChart data={data} margin={{ top: 8, right: 28, bottom: 0, left: 0 }}>
               {axes}
-              {series.map((s) => <Bar key={s.key} dataKey={s.key} name={s.name} fill={s.color} isAnimationActive={false} />)}
-            </BarChart>
+              {series.map((x) => <Area key={x.key} dataKey={x.key} name={x.name} stroke={x.color} fill={x.color} fillOpacity={0.18} strokeWidth={2} isAnimationActive={false} />)}
+            </AreaChart>
           )}
         </ResponsiveContainer>
       </div>

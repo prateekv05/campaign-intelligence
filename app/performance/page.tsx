@@ -3,6 +3,7 @@ import { createContext, monthlyTrend, type Metrics, type Ratio } from "@/lib/met
 import { count, money, monthLabel, pct } from "@/lib/format";
 import { buildWhy, comparableMonths, isSmallSample, MIN_EVENTS, pickMonth, previousMonth } from "@/lib/why";
 import { NoData } from "@/components/NoData";
+import { ChannelSpend } from "@/components/perf/ChannelSpend";
 import { ChartCard } from "@/components/perf/Charts";
 import { FunnelChart } from "@/components/perf/Funnel";
 import { KpiTiles } from "@/components/perf/KpiTiles";
@@ -41,36 +42,32 @@ export default async function Performance({ searchParams }: { searchParams: Prom
   const spendByChannel = channels.map((c) => ({ label: c.name, old: r.old.by_channel[c.name]?.spend ?? null, new: c.m.spend }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
       <header className="space-y-3">
-        <h1 className="text-2xl font-semibold">Performance</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Performance</h1>
         <MonthPicker months={months} selected={month} compare={previousMonth(month)} />
         <p className="text-sm text-slate-600">
           {n}, with {o} for comparison. Rates are activity ratios within each month, not a cohort followed over time. Attribution is single-source: the campaign on the lead.
         </p>
       </header>
 
-      <KpiTiles changes={r.changes} compareLabel={o} />
+      <KpiTiles changes={r.changes} month={month} compareLabel={o} blankStatus={u.leads_status_blank} />
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
         <ChartCard
-          title="Cost per sale by month" type="line" money data={trend}
-          series={[{ key: "cost_per_sale", name: "Cost per sale", color: "#0f172a" }]}
+          title="Cost per sale by month" type="area" money data={trend}
+          series={[{ key: "cost_per_sale", name: "Cost per sale", color: "var(--color-brand-light)" }]}
           note={fewSales.length > 0 ? `Small sample (under ${MIN_EVENTS} attributed sales): ${fewSales.join(", ")}.` : undefined}
         />
-        <ChartCard
-          title="Leads and qualified leads by month" type="line" data={trend}
-          series={[{ key: "leads", name: "Leads", color: "#94a3b8" }, { key: "qualified", name: "Qualified", color: "#0f172a" }]}
-          note="Leads with a blank CRM status are counted as not qualified."
-        />
-        <ChartCard
-          title="Spend by channel" type="bar" money data={spendByChannel}
-          series={[{ key: "old", name: o, color: "#94a3b8" }, { key: "new", name: n, color: "#0f172a" }]}
-          note="SEO and marketplace spend are program fees, not auction spend."
-        />
+        <ChannelSpend rows={spendByChannel} compareLabel={o} />
       </div>
+      <ChartCard
+        title="Leads and qualified leads by month" type="line" data={trend}
+        series={[{ key: "leads", name: "Leads", color: "var(--color-muted)" }, { key: "qualified", name: "Qualified", color: "var(--color-brand)" }]}
+        note="Leads with a blank CRM status are counted as not qualified."
+      />
 
-      <section aria-labelledby="funnel" className="space-y-3">
+      <section aria-labelledby="funnel" className="card space-y-3 overflow-x-auto">
         <h2 id="funnel" className="text-lg font-semibold">Funnel</h2>
         <FunnelChart stages={stages} oldLabel={o} newLabel={n} />
         <table className="w-full text-sm">
@@ -103,18 +100,18 @@ export default async function Performance({ searchParams }: { searchParams: Prom
         </p>
       </section>
 
-      <section aria-labelledby="by-channel" className="space-y-3">
+      <section aria-labelledby="by-channel" className="card space-y-3 overflow-x-auto">
         <h2 id="by-channel" className="text-lg font-semibold">By channel, {n}</h2>
         <MetricsTable rows={channels} total={r.new.total} caption={`Metrics by channel, ${n}`} />
         <p className="text-sm text-slate-600">SEO and marketplace spend are program fees, not auction spend, so their costs are not comparable with paid search or Meta.</p>
       </section>
 
-      <section aria-labelledby="by-campaign" className="space-y-3">
+      <section aria-labelledby="by-campaign" className="card space-y-3 overflow-x-auto">
         <h2 id="by-campaign" className="text-lg font-semibold">By campaign, {n}</h2>
         <MetricsTable rows={campaigns} total={r.new.total} caption={`Metrics by campaign, ${n}`} />
       </section>
 
-      <section aria-labelledby="by-model" className="space-y-3">
+      <section aria-labelledby="by-model" className="card space-y-3 overflow-x-auto">
         <h2 id="by-model" className="text-lg font-semibold">By vehicle model</h2>
         <table className="w-full text-sm">
           <thead>

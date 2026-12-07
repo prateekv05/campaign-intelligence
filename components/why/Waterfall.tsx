@@ -31,7 +31,7 @@ export function Waterfall({ report }: { report: WhyReport }) {
   return (
     <figure className="space-y-2">
       <figcaption className="text-sm text-slate-600">
-        Cost per sale, month to month. Amber steps contributed to a higher cost, teal steps to a lower one.
+        Cost per sale, month to month. Coral steps contributed to a higher cost, green steps to a lower one.
         Dollar steps split the change by each factor&apos;s share: arithmetic accounting, not proof of cause.
       </figcaption>
       <div className="overflow-x-auto"><WaterfallChart bars={bars} /></div>

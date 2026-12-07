@@ -6,8 +6,8 @@ export function AiExplanation({ month }: { month: string }) {
   const { state, run } = useAi(month, "contributors");
   const r = state.kind === "verified" ? state.response : null;
   return (
-    <div className="space-y-2 rounded border border-slate-200 p-3">
-      <button type="button" onClick={run} disabled={state.kind === "loading"} className="rounded border border-slate-300 px-3 py-1 text-sm disabled:opacity-50">
+    <div className="space-y-2 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
+      <button type="button" onClick={run} disabled={state.kind === "loading"} className="btn text-sm">
         {r ? "Explain again with AI" : "Explain with AI"}
       </button>
       <AiNotice state={state} />

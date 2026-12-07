@@ -27,14 +27,14 @@ export default async function Ask({ searchParams }: { searchParams: Promise<{ mo
   return (
     <div className="space-y-6">
       <header className="space-y-3">
-        <h1 className="text-2xl font-semibold">Ask</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Ask</h1>
         <MonthPicker months={months} selected={month} compare={previousMonth(month)} />
         <p className="text-sm text-slate-600">
           Answers use only the calculated evidence for this month and the one before. The model may not calculate; every number it writes is checked.
           It will decline to prove a cause, forecast, or make a decision for you, and will say what data is missing.
         </p>
       </header>
-      <AskBox key={month} month={month} fallback={fallback} />
+      <div className="card"><AskBox key={month} month={month} fallback={fallback} /></div>
     </div>
   );
 }

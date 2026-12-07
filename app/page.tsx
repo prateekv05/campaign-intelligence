@@ -25,9 +25,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
   const report = buildWhy(ctx, month);
   const experiment = buildExperiment(report);
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <header className="space-y-3">
-        <h1 className="text-2xl font-semibold">Why did cost per sale change?</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Why did cost per sale change?</h1>
         <MonthPicker months={months} selected={month} compare={previousMonth(month)} />
         <p className="text-sm text-slate-600">
           {monthLabel(month)} against {monthLabel(previousMonth(month))}. All numbers are calculated from the CSV files. AI is optional: it only words the explanation, and every number it uses is checked against the calculated evidence.

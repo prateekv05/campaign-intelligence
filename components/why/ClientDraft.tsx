@@ -34,17 +34,17 @@ export function ClientDraft({ initial, month }: { initial: string; month: string
       <textarea
         id="draft" rows={14} value={text}
         onChange={(e) => { setText(e.target.value); setApproved(false); setCopied(null); }}
-        className="w-full rounded border border-slate-300 p-2 font-mono text-sm"
+        className="w-full field p-2 font-mono text-sm"
       />
       <div className="flex flex-wrap gap-2 text-sm">
-        <button type="button" onClick={() => setApproved(true)} disabled={approved} className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50">
+        <button type="button" onClick={() => setApproved(true)} disabled={approved} className="btn-primary">
           Approve draft
         </button>
-        <button type="button" onClick={generate} disabled={ai.state.kind === "loading"} className="rounded border border-slate-300 px-3 py-1 disabled:opacity-50">
+        <button type="button" onClick={generate} disabled={ai.state.kind === "loading"} className="btn">
           Write with AI
         </button>
-        <button type="button" onClick={copy} className="rounded border border-slate-300 px-3 py-1">Copy</button>
-        <button type="button" onClick={() => { setText(initial); setApproved(false); setCopied(null); }} className="rounded border border-slate-300 px-3 py-1">
+        <button type="button" onClick={copy} className="btn">Copy</button>
+        <button type="button" onClick={() => { setText(initial); setApproved(false); setCopied(null); }} className="btn">
           Reset to template
         </button>
         {copied === "yes" && <span role="status" className="self-center text-slate-600">Copied.</span>}

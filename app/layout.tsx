@@ -12,11 +12,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-white text-slate-900">
-        <SyntheticBanner />
-        {/* Nav reads the month from the URL; Suspense lets pages still render on the server */}
-        <Suspense><Nav /></Suspense>
-        <main className="mx-auto max-w-5xl p-6">{children}</main>
+      <body className="text-slate-900">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 p-3 md:flex-row">
+          <aside className="card flex shrink-0 flex-col gap-3 md:sticky md:top-3 md:h-[calc(100vh-1.5rem)] md:w-52">
+            <p className="border-b border-slate-100 px-2 pb-3 font-bold">Campaign Copilot</p>
+            {/* Nav reads the month from the URL; Suspense lets pages still render on the server */}
+            <Suspense><Nav /></Suspense>
+            <SyntheticBanner />
+          </aside>
+          <main className="min-w-0 flex-1 py-2">{children}</main>
+        </div>
       </body>
     </html>
   );
