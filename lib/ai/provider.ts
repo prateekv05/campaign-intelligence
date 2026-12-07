@@ -4,7 +4,9 @@ export interface LlmProvider { name: string; complete(req: LlmRequest): Promise<
 
 export class ProviderError extends Error {}
 
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 60_000;
+// Thinking counts against this limit, so it needs room beyond the answer itself.
+const MAX_TOKENS = 8_000;
 
 export function anthropicProvider(model: string, apiKey: string): LlmProvider {
   return {
@@ -15,8 +17,8 @@ export function anthropicProvider(model: string, apiKey: string): LlmProvider {
         res = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-          // Low temperature: we want the same wording for the same evidence.
-          body: JSON.stringify({ model, max_tokens: 1500, temperature: 0.1, system, messages: [{ role: "user", content: user }] }),
+          // No temperature: current Claude models reject it with a 400.
+          body: JSON.stringify({ model, max_tokens: MAX_TOKENS, system, messages: [{ role: "user", content: user }] }),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
       } catch {
