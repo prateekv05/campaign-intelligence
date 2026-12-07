@@ -13,7 +13,7 @@ From picking a month to an approved client explanation in under 10 minutes (targ
 
 ## Scope
 P0, core: CSV load; metric engine; five-part "why" flow (what changed, contributors with evidence, unknowns, editable client draft with approve, one experiment); evaluation.
-P1: dashboard; funnel; three detected opportunities; free-form analyst.
+P1: landing page; dashboard; funnel; three detected opportunities; free-form analyst.
 P2: budget simulator; decision log; before/after view; CSV upload.
 Out: live ad, CRM or DMS integrations; automated budget changes; multi-dealership; login.
 

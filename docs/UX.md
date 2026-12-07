@@ -2,7 +2,8 @@
 Left sidebar (top block on narrow screens), white cards on a warm gradient, dark green accent. Colours and shared shapes live in app/globals.css.
 
 # Screens
-1. **Why (home).** Month picker (default 2026-11 vs 2026-10). Five numbered sections: What changed; Likely contributors (expandable evidence); What this data can't tell you; Client draft (edit, approve, copy; no send button); Proposed experiment.
+Landing (`/`): plain-language introduction with a "Try it" link to Why. Static, no sidebar.
+1. **Why (`/why`).** Month picker (default 2026-11 vs 2026-10). Five numbered sections: What changed; Likely contributors (expandable evidence); What this data can't tell you; Client draft (edit, approve, copy; no send button); Proposed experiment.
 2. **Performance.** KPI tiles; cost per sale, leads and channel spend charts; spend, leads, appointments, sales by channel and campaign; funnel.
 3. **Opportunities.** Up to three cards with the rule that fired and source numbers.
 4. **Ask.** Free-form question; answer with claims, evidence, unknowns.

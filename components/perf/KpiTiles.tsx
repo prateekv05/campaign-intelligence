@@ -21,7 +21,7 @@ export function KpiTiles({ changes, month, compareLabel, blankStatus }: Props) {
           <p className="text-5xl font-bold tracking-tight tabular-nums">{money(hero.new)}</p>
           <p className="text-sm">{signedPct(hero.pct_change)} vs {compareLabel}</p>
           <p className="text-sm">was {money(hero.old)}, on {count(hero.records_new)} attributed sales{hero.small_sample && <SmallSample />}</p>
-          <Link href={`/?month=${month}`} className="w-full rounded-full bg-white/15 py-2 text-sm font-semibold hover:bg-white/25">See why →</Link>
+          <Link href={`/why?month=${month}`} className="w-full rounded-full bg-white/15 py-2 text-sm font-semibold hover:bg-white/25">See why →</Link>
         </div>
       )}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">

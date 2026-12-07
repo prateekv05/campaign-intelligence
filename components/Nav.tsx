@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 const LINKS = [
-  { href: "/", label: "Why" },
+  { href: "/why", label: "Why" },
   { href: "/performance", label: "Performance" },
   { href: "/opportunities", label: "Opportunities" },
   { href: "/ask", label: "Ask" },
