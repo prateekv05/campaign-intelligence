@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/performance", label: "Performance" },
   { href: "/opportunities", label: "Opportunities" },
   { href: "/ask", label: "Ask" },
+  { href: "/decisions", label: "Decisions" },
 ];
 
 // Keeps the chosen month when moving between screens, so every screen talks about the same period.
