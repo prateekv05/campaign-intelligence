@@ -1,9 +1,11 @@
 import { loadDataset } from "@/lib/data";
-import { createContext, type Metrics, type Ratio } from "@/lib/metrics";
+import { createContext, monthlyTrend, type Metrics, type Ratio } from "@/lib/metrics";
 import { count, money, monthLabel, pct } from "@/lib/format";
-import { buildWhy, comparableMonths, isSmallSample, pickMonth, previousMonth } from "@/lib/why";
+import { buildWhy, comparableMonths, isSmallSample, MIN_EVENTS, pickMonth, previousMonth } from "@/lib/why";
 import { NoData } from "@/components/NoData";
+import { ChartCard } from "@/components/perf/Charts";
 import { FunnelChart } from "@/components/perf/Funnel";
+import { KpiTiles } from "@/components/perf/KpiTiles";
 import { MetricsTable } from "@/components/perf/MetricsTable";
 import { MonthPicker } from "@/components/why/MonthPicker";
 import { SmallSample } from "@/components/why/parts";
@@ -34,6 +36,9 @@ export default async function Performance({ searchParams }: { searchParams: Prom
     .map(([id, m]) => ({ id, name: m.campaign_name, note: m.channel, m }))
     .sort((a, b) => b.m.spend - a.m.spend);
   const u = r.new.unattributed;
+  const trend = monthlyTrend(ctx, month).map((p) => ({ label: `${monthLabel(p.month).slice(0, 3)} ${p.month.slice(0, 4)}`, ...p.metrics }));
+  const fewSales = trend.filter((p) => p.sales < MIN_EVENTS).map((p) => p.label);
+  const spendByChannel = channels.map((c) => ({ label: c.name, old: r.old.by_channel[c.name]?.spend ?? null, new: c.m.spend }));
 
   return (
     <div className="space-y-8">
@@ -44,6 +49,26 @@ export default async function Performance({ searchParams }: { searchParams: Prom
           {n}, with {o} for comparison. Rates are activity ratios within each month, not a cohort followed over time. Attribution is single-source: the campaign on the lead.
         </p>
       </header>
+
+      <KpiTiles changes={r.changes} compareLabel={o} />
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <ChartCard
+          title="Cost per sale by month" type="line" money data={trend}
+          series={[{ key: "cost_per_sale", name: "Cost per sale", color: "#0f172a" }]}
+          note={fewSales.length > 0 ? `Small sample (under ${MIN_EVENTS} attributed sales): ${fewSales.join(", ")}.` : undefined}
+        />
+        <ChartCard
+          title="Leads and qualified leads by month" type="line" data={trend}
+          series={[{ key: "leads", name: "Leads", color: "#94a3b8" }, { key: "qualified", name: "Qualified", color: "#0f172a" }]}
+          note="Leads with a blank CRM status are counted as not qualified."
+        />
+        <ChartCard
+          title="Spend by channel" type="bar" money data={spendByChannel}
+          series={[{ key: "old", name: o, color: "#94a3b8" }, { key: "new", name: n, color: "#0f172a" }]}
+          note="SEO and marketplace spend are program fees, not auction spend."
+        />
+      </div>
 
       <section aria-labelledby="funnel" className="space-y-3">
         <h2 id="funnel" className="text-lg font-semibold">Funnel</h2>

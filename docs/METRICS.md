@@ -29,3 +29,5 @@ cost_per_sale = (spend/leads) x (leads/qualified) x (qualified/appointments) x (
 Share of change for factor i = ln(f_i_new / f_i_old) / ln(CPS_new / CPS_old). Shares sum to 1.
 A negative share means that factor pushed the other way. If CPS barely moves (under 2%), or any term is zero, show the factor values without shares.
 This is arithmetic accounting, not proof of cause.
+
+The Why screen chart shows each factor in dollars: share_i x (CPS_new - CPS_old). The steps add up to the total change. No chart when shares are withheld.

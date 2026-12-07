@@ -10,6 +10,7 @@ import { ExperimentCard } from "@/components/why/ExperimentCard";
 import { MonthPicker } from "@/components/why/MonthPicker";
 import { Section } from "@/components/why/parts";
 import { Unknowns } from "@/components/why/Unknowns";
+import { Waterfall } from "@/components/why/Waterfall";
 import { WhatChanged } from "@/components/why/WhatChanged";
 
 // Why screen (docs/UX.md). Everything shown on load is computed in TypeScript; the AI buttons are opt-in and the page works without a key.
@@ -35,6 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ m
       </header>
       <Section n={1} title="What changed"><WhatChanged report={report} /></Section>
       <Section n={2} title="Likely contributors">
+        <Waterfall report={report} />
         <Contributors report={report} />
         <AiExplanation key={month} month={month} />
       </Section>

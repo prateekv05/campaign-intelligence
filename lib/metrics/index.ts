@@ -6,3 +6,5 @@ export * from "./models";
 export * from "./opportunities";
 export * from "./simulator";
 export * from "./beforeAfter";
+export * from "./waterfall";
+export * from "./trend";
