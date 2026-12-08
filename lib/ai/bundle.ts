@@ -1,6 +1,6 @@
 import type { Context, Metrics, Ratio } from "@/lib/metrics";
-import { RULE_TEXT } from "@/lib/metrics";
-import { isSmallSample, pctChange, type WhyReport } from "@/lib/why";
+import { RULE_TEXT, type FunnelMove } from "@/lib/metrics";
+import { isSmallSample, MIN_EVENTS, pctChange, type WhyReport } from "@/lib/why";
 
 export type Unit = "usd" | "count" | "rate" | "ratio" | "pct_change" | "share";
 
@@ -16,6 +16,8 @@ export interface EvidenceBundle {
   campaigns: Record<string, { name: string; channel: string }>; // id -> label, so ids can be read
   channels: Record<string, string>; // id slug -> channel name
   opportunities: { rule: string; subject: string; evidence_ids: string[] }[]; // rules that fired (docs/PRD.md); numbers are in facts
+  // Largest relative fall in a step rate per scope (docs/METRICS.md). Groups say where to look, not why.
+  funnel_moves: { scope: string; result: FunnelMove["status"]; steps: { step: string; group: string }[]; evidence_ids: string[] }[];
   unknowns: string[]; // plain-language gaps, computed from the data
   shares_available: boolean;
 }
@@ -26,7 +28,11 @@ const METRIC_LABELS: [keyof Metrics, string, Unit][] = [
   ["cost_per_lead", "Cost per lead", "usd"], ["cost_per_qualified_lead", "Cost per qualified lead", "usd"],
   ["cost_per_sale", "Cost per sale", "usd"], ["qualification_rate", "Qualification rate", "rate"],
   ["appointment_rate", "Appointment rate", "rate"], ["show_rate", "Show rate", "rate"], ["close_rate", "Close rate", "rate"],
+  ["attributed_gross_profit", "Attributed gross profit", "usd"], ["gross_profit_per_sale", "Gross profit per sale", "usd"],
+  ["gross_profit_per_ad_dollar", "Gross profit per ad dollar", "usd"],
 ];
+
+const GROSS_PROFIT_KEYS = ["attributed_gross_profit", "gross_profit_per_sale", "gross_profit_per_ad_dollar"];
 
 const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
@@ -67,6 +73,7 @@ export function buildBundle(report: WhyReport, ctx: Context): EvidenceBundle {
 
   const channels: EvidenceBundle["channels"] = {};
   const smallChannel: string[] = [];
+  const smallGross = (prefix: string): string[] => GROSS_PROFIT_KEYS.flatMap((k) => [`${prefix}.${month}.${k}`, `${prefix}.${cm}.${k}`]);
   for (const [name, n] of Object.entries(report.new.by_channel)) {
     const o = report.old.by_channel[name];
     if (!o) continue;
@@ -78,13 +85,14 @@ export function buildBundle(report: WhyReport, ctx: Context): EvidenceBundle {
     }
     add(`channel.${id}.spend_change`, `${name}: spend change`, n.spend - o.spend, "usd");
     add(`channel.${id}.spend_change_pct`, `${name}: spend, percent change`, pctChange(o.spend, n.spend), "pct_change");
-    if (isSmallSample([o.sales, n.sales])) smallChannel.push(`channel.${id}.${month}.cost_per_sale`, `channel.${id}.${month}.close_rate`);
+    if (isSmallSample([o.sales, n.sales])) smallChannel.push(`channel.${id}.${month}.cost_per_sale`, `channel.${id}.${month}.close_rate`, ...smallGross(`channel.${id}`));
   }
 
   for (const [m, p] of [[month, report.new], [cm, report.old]] as const) {
     add(`unattributed.${m}.leads`, "Leads with no campaign", p.unattributed.leads, "count", m);
     add(`unattributed.${m}.leads_status_blank`, "Attributed leads with no CRM status", p.unattributed.leads_status_blank, "count", m);
     add(`unattributed.${m}.sales`, "Sales not linked to a campaign", p.unattributed.sales, "count", m);
+    add(`unattributed.${m}.gross_profit`, "Gross profit on sales not linked to a campaign", p.unattributed.gross_profit, "usd", m);
   }
   // Bounds on the qualification rate if blank statuses were all unqualified / all qualified.
   const n = report.new.total;
@@ -120,20 +128,43 @@ export function buildBundle(report: WhyReport, ctx: Context): EvidenceBundle {
     return { rule: RULE_TEXT[op.rule], subject: op.subject, evidence_ids: ids };
   });
 
+  add("funnel.min_events", "Events needed in a step's denominator before it is compared", MIN_EVENTS, "count");
+  const smallFunnel: string[] = [];
+  // `prefix` is where this scope's monthly rates already live ("total", "channel.x", "campaign.C01").
+  const funnelEntry = (prefix: string, name: string, move: FunnelMove): EvidenceBundle["funnel_moves"][number] => {
+    const evidence_ids = move.steps.flatMap((s) => {
+      const id = `funnel.${prefix}.${s.key}.pct`;
+      add(id, `${name}: ${s.label}, percent change`, s.change, "pct_change");
+      const ids = [id, `${prefix}.${month}.${s.key}`, `${prefix}.${cm}.${s.key}`];
+      if (s.small_sample) smallFunnel.push(...ids);
+      return ids;
+    });
+    return { scope: prefix, result: move.status, steps: move.steps.map((s) => ({ step: s.label, group: s.group })), evidence_ids };
+  };
+  const funnel_moves = [
+    funnelEntry("total", "All attributed", report.funnel.total),
+    ...Object.entries(report.funnel.by_channel).map(([name, move]) => funnelEntry(`channel.${slug(name)}`, name, move)),
+    ...report.campaigns.flatMap((c) => {
+      const move = report.funnel.by_campaign[c.campaign_id];
+      return move ? [funnelEntry(`campaign.${c.campaign_id}`, c.campaign_name, move)] : [];
+    }),
+  ];
+
   const small_sample = [
     ...report.changes.filter((c) => c.small_sample).flatMap((c) => [`total.${month}.${c.key}`, `total.${cm}.${c.key}`, `change.${c.key}.pct`]),
     ...report.factors.filter((f) => f.small_sample).map((f) => `factor.${f.key}.share`),
     ...report.campaigns.flatMap((c) => [
       ...(c.small_sample_cpql ? [`campaign.${c.campaign_id}.cpql_change_pct`] : []),
-      ...(c.small_sample_sales ? [`campaign.${c.campaign_id}.${month}.sales`] : []),
+      ...(c.small_sample_sales ? [`campaign.${c.campaign_id}.${month}.sales`, ...smallGross(`campaign.${c.campaign_id}`)] : []),
     ]),
     ...smallChannel,
+    ...smallFunnel,
   ].filter((id) => id in facts);
 
   return {
     period: month, comparison_period: cm,
     note: "Synthetic data for a fictional dealership. Rates are activity ratios within each month, not cohorts. Attribution is single-source.",
-    facts, small_sample, campaigns, channels, opportunities,
+    facts, small_sample, campaigns, channels, opportunities, funnel_moves,
     unknowns: report.unknowns.map((u) => u.text),
     shares_available: report.decomposition.shares_available,
   };

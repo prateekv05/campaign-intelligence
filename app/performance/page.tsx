@@ -33,9 +33,9 @@ export default async function Performance({ searchParams }: { searchParams: Prom
   const o = monthLabel(r.compare_month);
   const n = monthLabel(month);
   const stages = STAGES.map((s) => ({ stage: s.label, old: r.old.total[s.key] as number, new: r.new.total[s.key] as number }));
-  const channels = Object.entries(r.new.by_channel).map(([name, m]) => ({ id: name, name, m }));
+  const channels = Object.entries(r.new.by_channel).map(([name, m]) => ({ id: name, name, m, funnel: r.funnel.by_channel[name]! }));
   const campaigns = Object.entries(r.new.by_campaign)
-    .map(([id, m]) => ({ id, name: m.campaign_name, note: m.channel, m }))
+    .map(([id, m]) => ({ id, name: m.campaign_name, note: m.channel, m, funnel: r.funnel.by_campaign[id]! }))
     .sort((a, b) => b.m.spend - a.m.spend);
   const u = r.new.unattributed;
   const trend = monthlyTrend(ctx, month).map((p) => ({ label: `${monthLabel(p.month).slice(0, 3)} ${p.month.slice(0, 4)}`, ...p.metrics }));
@@ -96,20 +96,21 @@ export default async function Performance({ searchParams }: { searchParams: Prom
         </table>
         <p className="text-sm text-slate-600">
           Spend {money(r.new.total.spend)} in {n} against {money(r.old.total.spend)} in {o}. Not in these numbers: {count(u.leads)} leads with no campaign,{" "}
-          {count(u.sales)} sales not linked to a campaign (walk-in or unmatched), and {count(u.leads_status_blank)} attributed leads with a blank CRM status
+          {count(u.sales)} sales not linked to a campaign (walk-in or unmatched; {money(u.gross_profit)} of gross profit), and {count(u.leads_status_blank)} attributed leads with a blank CRM status
           (counted as not qualified in the rates).
         </p>
       </section>
 
       <section aria-labelledby="by-channel" className="card space-y-3 overflow-x-auto">
         <h2 id="by-channel" className="text-lg font-semibold">By channel, {n}</h2>
-        <MetricsTable rows={channels} total={r.new.total} caption={`Metrics by channel, ${n}`} />
-        <p className="text-sm text-slate-600">SEO and marketplace spend are program fees, not auction spend, so their costs are not comparable with paid search or Meta.</p>
+        <MetricsTable rows={channels} total={r.new.total} totalFunnel={r.funnel.total} caption={`Metrics by channel, ${n}`} />
+        <p className="text-sm text-slate-600">SEO and marketplace spend are program fees, not auction spend, so their costs and gross profit per ad dollar are not comparable with paid search or Meta. Gross profit excludes other costs. Step groups say where to look, not why; we have no data on response time or staffing.</p>
       </section>
 
       <section aria-labelledby="by-campaign" className="card space-y-3 overflow-x-auto">
         <h2 id="by-campaign" className="text-lg font-semibold">By campaign, {n}</h2>
-        <MetricsTable rows={campaigns} total={r.new.total} caption={`Metrics by campaign, ${n}`} />
+        <MetricsTable rows={campaigns} total={r.new.total} totalFunnel={r.funnel.total} caption={`Metrics by campaign, ${n}`} />
+        <p className="text-sm text-slate-600">SEO and marketplace spend are program fees, so do not compare their gross profit per ad dollar with other campaigns. Gross profit excludes other costs.</p>
       </section>
 
       <section aria-labelledby="by-model" className="card space-y-3 overflow-x-auto">

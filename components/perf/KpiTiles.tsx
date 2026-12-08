@@ -3,9 +3,9 @@ import { count, money, pct, signedPct } from "@/lib/format";
 import type { ChangeRow } from "@/lib/why";
 import { SmallSample } from "@/components/why/parts";
 
-const KEYS = ["spend", "leads", "qualified", "sales", "cost_per_lead", "qualification_rate", "show_rate"];
+const KEYS = ["spend", "leads", "qualified", "sales", "cost_per_lead", "qualification_rate", "show_rate", "attributed_gross_profit", "gross_profit_per_ad_dollar"];
 
-const value = (c: ChangeRow, v: number | null) => (c.kind === "money" ? money(v) : c.kind === "rate" ? pct(v) : count(v));
+const value = (c: ChangeRow, v: number | null) => (c.kind === "money" ? money(v, c.key === "gross_profit_per_ad_dollar" ? 2 : 0) : c.kind === "rate" ? pct(v) : count(v));
 
 interface Props { changes: ChangeRow[]; month: string; compareLabel: string; blankStatus: number }
 
@@ -24,7 +24,7 @@ export function KpiTiles({ changes, month, compareLabel, blankStatus }: Props) {
           <Link href={`/why?month=${month}`} className="w-full rounded-full bg-white/15 py-2 text-sm font-semibold hover:bg-white/25">See why →</Link>
         </div>
       )}
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 2xl:grid-cols-5">
         {rows.map((c) => (
           <div key={c.key} className="card">
             <dt className="text-sm text-slate-600">{c.label}</dt>

@@ -12,7 +12,7 @@ import type { Dataset } from "@/lib/data/types";
 // Hand-made bundle: every number the model may use is listed here.
 const bundle: EvidenceBundle = {
   period: "2026-11", comparison_period: "2026-10", note: "", shares_available: true, small_sample: [], unknowns: [],
-  campaigns: { C3: { name: "Meta Lead Forms 2", channel: "Meta Ads" } }, channels: {}, opportunities: [],
+  campaigns: { C3: { name: "Meta Lead Forms 2", channel: "Meta Ads" } }, channels: {}, opportunities: [], funnel_moves: [],
   facts: {
     "total.2026-11.cost_per_sale": { label: "Cost per sale", value: 4321.37, unit: "usd", period: "2026-11" },
     "total.2026-10.cost_per_sale": { label: "Cost per sale", value: 3500, unit: "usd", period: "2026-10" },
@@ -215,5 +215,66 @@ describe("ask task", () => {
     const wrong = JSON.stringify({ answer: "Spend rose to $1,777.", claims: [], unknowns: [], next_step: "" });
     const r = await runTask(createContext(d), "ask", "2026-11", fake([wrong]), "What was spend?");
     expect(r.status).toBe("failed");
+  });
+});
+
+describe("buildBundle gross profit", () => {
+  const d: Dataset = {
+    campaigns: [{ campaign_id: "C1", campaign_name: "Brand", channel: "Google Ads" }],
+    adSpend: [{ date: "2026-10-05", campaign_id: "C1", spend: 1000 }, { date: "2026-11-05", campaign_id: "C1", spend: 1000 }],
+    sessions: [], appointments: [], inventory: [],
+    leads: [{ lead_id: "L1", created_date: "2026-10-02", campaign_id: "C1", model_interest: "SUV", status: "qualified" }],
+    sales: [
+      { sale_id: "S1", sale_date: "2026-10-10", lead_id: "L1", model: "SUV", gross_profit: 2000 },
+      { sale_id: "S2", sale_date: "2026-11-10", lead_id: "L1", model: "SUV", gross_profit: 2600 },
+      { sale_id: "S3", sale_date: "2026-11-12", lead_id: null, model: "SUV", gross_profit: 900 },
+    ],
+  };
+  const ctx = createContext(d);
+  const b = buildBundle(buildWhy(ctx, "2026-11"), ctx);
+
+  it("carries the values, their changes and the unattributed amount", () => {
+    expect(b.facts["total.2026-11.attributed_gross_profit"]).toMatchObject({ value: 2600, unit: "usd" });
+    expect(b.facts["change.attributed_gross_profit.diff"]?.value).toBe(600);
+    expect(b.facts["change.gross_profit_per_ad_dollar.pct"]?.value).toBeCloseTo(0.3);
+    expect(b.facts["channel.google_ads.2026-11.gross_profit_per_sale"]?.value).toBe(2600);
+    expect(b.facts["campaign.C1.2026-11.gross_profit_per_ad_dollar"]?.value).toBeCloseTo(2.6);
+    expect(b.facts["unattributed.2026-11.gross_profit"]?.value).toBe(900);
+  });
+  it("flags channel and campaign gross profit built on under 10 sales", () => {
+    expect(b.small_sample).toContain("channel.google_ads.2026-11.gross_profit_per_sale");
+    expect(b.small_sample).toContain("campaign.C1.2026-11.gross_profit_per_ad_dollar");
+  });
+  it("lets the verifier accept quoted gross profit and reject an invented one", () => {
+    const base: AiResponse = { answer: "Attributed gross profit was $2,600, $2.60 per ad dollar.", claims: [], unknowns: [], next_step: "" };
+    expect(verify(base, b).ok).toBe(true);
+    expect(verify({ ...base, answer: "Attributed gross profit was $2,750." }, b).ok).toBe(false);
+  });
+});
+
+describe("buildBundle funnel moves", () => {
+  const leads = (m: string, qualified: number) => Array.from({ length: 20 }, (_, i) => ({
+    lead_id: `${m}-${i}`, created_date: `${m}-10`, campaign_id: "C1", model_interest: "SUV",
+    status: i < qualified ? ("qualified" as const) : ("unqualified" as const),
+  }));
+  const d: Dataset = {
+    campaigns: [{ campaign_id: "C1", campaign_name: "Brand", channel: "Google Ads" }],
+    adSpend: [{ date: "2026-10-05", campaign_id: "C1", spend: 1000 }, { date: "2026-11-05", campaign_id: "C1", spend: 1000 }],
+    sessions: [], appointments: [], sales: [], inventory: [],
+    leads: [...leads("2026-10", 10), ...leads("2026-11", 7)], // qualification 50% -> 35%: -30%
+  };
+  const ctx = createContext(d);
+  const b = buildBundle(buildWhy(ctx, "2026-11"), ctx);
+
+  it("names the step for each scope, with ids the model can cite", () => {
+    expect(b.funnel_moves.map((f) => f.scope)).toEqual(["total", "channel.google_ads", "campaign.C1"]);
+    expect(b.funnel_moves[0]).toMatchObject({ result: "fell", steps: [{ step: "qualification rate", group: "lead quality" }] });
+    for (const id of b.funnel_moves.flatMap((f) => f.evidence_ids)) expect(b.facts[id], id).toBeDefined();
+    expect(b.facts["funnel.campaign.C1.qualification_rate.pct"]?.value).toBeCloseTo(-0.3);
+  });
+  it("lets the verifier accept the fall and the 10-event threshold", () => {
+    expect(b.facts["funnel.min_events"]?.value).toBe(10);
+    const answer = "Qualification rate fell 30%. Steps with fewer than 10 events are skipped.";
+    expect(verify({ answer, claims: [], unknowns: [], next_step: "" }, b).ok).toBe(true);
   });
 });

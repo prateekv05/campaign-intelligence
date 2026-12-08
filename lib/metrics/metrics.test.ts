@@ -67,6 +67,23 @@ describe("zero denominators are not available, never 0", () => {
 
 describe("unattributedInMonth", () => {
   it("counts leads with no campaign, blank statuses among attributed leads, and unmatched sales", () => {
-    expect(unattributedInMonth(ctx, NOV)).toEqual({ leads: 1, leads_status_blank: 1, sales: 2 });
+    expect(unattributedInMonth(ctx, NOV)).toEqual({ leads: 1, leads_status_blank: 1, sales: 2, gross_profit: 1700 });
+  });
+});
+
+describe("gross profit", () => {
+  it("sums attributed sales by sale_date and leaves out walk-ins and unattributed leads", () => {
+    const m = computeMetrics(ctx, { kind: "all" }, NOV); // S1 + S2; not S3 (walk-in), S4 (no campaign), S5 (December)
+    expect(m.attributed_gross_profit).toBe(2000);
+    expect(m.gross_profit_per_sale).toBe(1000);
+    expect(m.gross_profit_per_ad_dollar).toBeCloseTo(2000 / 350);
+  });
+  it("zero spend: gross profit is shown but per ad dollar is not available", () => {
+    const m = computeMetrics(ctx, { kind: "campaign", campaignId: "C2" }, "2026-12"); // S5, no December spend
+    expect(m).toMatchObject({ spend: 0, attributed_gross_profit: 1000, gross_profit_per_sale: 1000, gross_profit_per_ad_dollar: null });
+  });
+  it("spend but no sales: a true 0 total and per ad dollar, per sale not available", () => {
+    const m = computeMetrics(ctx, { kind: "channel", channel: "Meta" }, NOV);
+    expect(m).toMatchObject({ attributed_gross_profit: 0, gross_profit_per_sale: null, gross_profit_per_ad_dollar: 0 });
   });
 });

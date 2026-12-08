@@ -18,6 +18,9 @@ export interface Metrics {
   appointment_rate: Ratio;
   show_rate: Ratio;
   close_rate: Ratio;
+  attributed_gross_profit: number; // gross profit excludes other costs, so it is not ROI or profit
+  gross_profit_per_sale: Ratio;
+  gross_profit_per_ad_dollar: Ratio;
 }
 
 export const safeDiv = (num: number, den: number): Ratio => (den === 0 ? null : num / den);
@@ -51,9 +54,12 @@ export function computeMetrics(ctx: Context, scope: Scope, month: string): Metri
   }
 
   let sales = 0;
+  let attributed_gross_profit = 0;
   for (const s of data.sales) {
     if (monthOf(s.sale_date) !== month || s.lead_id === null) continue;
-    if (inScope(ctx, scope, leadCampaign.get(s.lead_id) ?? null)) sales++;
+    if (!inScope(ctx, scope, leadCampaign.get(s.lead_id) ?? null)) continue;
+    sales++;
+    attributed_gross_profit += s.gross_profit;
   }
 
   return {
@@ -65,6 +71,9 @@ export function computeMetrics(ctx: Context, scope: Scope, month: string): Metri
     appointment_rate: safeDiv(appointments, qualified),
     show_rate: safeDiv(shown, appointments),
     close_rate: safeDiv(sales, shown),
+    attributed_gross_profit,
+    gross_profit_per_sale: safeDiv(attributed_gross_profit, sales),
+    gross_profit_per_ad_dollar: safeDiv(attributed_gross_profit, spend),
   };
 }
 
@@ -73,6 +82,7 @@ export interface Unattributed {
   leads: number;
   leads_status_blank: number; // among attributed leads: status not recorded
   sales: number; // walk-in/unmatched (no lead_id) or lead has no campaign
+  gross_profit: number; // gross profit on those sales
 }
 
 export function unattributedInMonth(ctx: Context, month: string): Unattributed {
@@ -81,8 +91,9 @@ export function unattributedInMonth(ctx: Context, month: string): Unattributed {
   const leads_status_blank = data.leads.filter(
     (l) => monthOf(l.created_date) === month && l.campaign_id !== null && l.status === null,
   ).length;
-  const sales = data.sales.filter(
+  const unmatched = data.sales.filter(
     (s) => monthOf(s.sale_date) === month && (s.lead_id === null || (leadCampaign.get(s.lead_id) ?? null) === null),
-  ).length;
-  return { leads, leads_status_blank, sales };
+  );
+  const gross_profit = unmatched.reduce((sum, s) => sum + s.gross_profit, 0);
+  return { leads, leads_status_blank, sales: unmatched.length, gross_profit };
 }

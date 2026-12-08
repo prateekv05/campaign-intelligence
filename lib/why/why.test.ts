@@ -3,6 +3,7 @@ import { createContext } from "@/lib/metrics";
 import type { Dataset, Lead } from "@/lib/data/types";
 import { buildWhy, comparableMonths, previousMonth } from "./build";
 import { buildDraft } from "./draft";
+import { funnelLine } from "./funnelLine";
 import { buildExperiment, pickCampaign } from "./experiment";
 
 interface Spec { spend: number; leads: number; qualified: number; blank?: number; appts: number; shown: number; sales: number }
@@ -160,5 +161,34 @@ describe("buildExperiment", () => {
     const none = buildExperiment(buildWhy(createContext(d), "2026-11"));
     expect(none.campaign_id).toBeNull();
     expect(none.hypothesis).toContain("does not point to one campaign");
+  });
+});
+
+describe("gross profit", () => {
+  // 7 attributed sales in November (8 in October), $1,000 each; one $500 walk-in in November.
+  const row = (key: string) => report.changes.find((c) => c.key === key);
+
+  it("appears in What changed, flagged because there are under 10 sales", () => {
+    expect(row("attributed_gross_profit")).toMatchObject({ old: 8000, new: 7000, diff: -1000, basis: "sales", small_sample: true });
+    expect(row("gross_profit_per_sale")).toMatchObject({ old: 1000, new: 1000, small_sample: true });
+    expect(row("gross_profit_per_ad_dollar")).toMatchObject({ old: 3.2, small_sample: true });
+  });
+  it("reports unattributed gross profit as an unknown", () => {
+    expect(report.unknowns.find((u) => u.id === "unattributed_sales")?.text).toContain("$500");
+  });
+});
+
+describe("funnel move", () => {
+  it("is computed for the account, each channel and each campaign", () => {
+    expect(report.funnel.total.status).toBe("fell");
+    expect(Object.keys(report.funnel.by_channel)).toEqual(["Google Ads", "Meta Ads"]);
+    expect(Object.keys(report.funnel.by_campaign)).toEqual(["C1", "C2", "C3"]);
+  });
+  it("writes one careful line: grouping, may be, and what we lack", () => {
+    const line = funnelLine(report.funnel.total);
+    expect(line).toContain("may be");
+    expect(line).toContain("response time or staffing");
+    expect(line).not.toMatch(/caused|because|due to/);
+    expect(funnelLine({ status: "not_enough_data", steps: [], skipped: [] })).toContain("Not enough data");
   });
 });

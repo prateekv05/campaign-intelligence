@@ -34,6 +34,9 @@ const DEFS: Def[] = [
   { key: "appointment_rate", label: "Appointment rate", kind: "rate", num: "appointments", den: "qualified" },
   { key: "show_rate", label: "Show rate", kind: "rate", num: "shown", den: "appointments" },
   { key: "close_rate", label: "Close rate", kind: "rate", num: "sales", den: "shown" },
+  { key: "attributed_gross_profit", label: "Attributed gross profit", kind: "money", den: "sales" },
+  { key: "gross_profit_per_sale", label: "Gross profit per sale", kind: "money", den: "sales" },
+  { key: "gross_profit_per_ad_dollar", label: "Gross profit per ad dollar", kind: "money", den: "sales" },
 ];
 
 export function pctChange(oldV: Ratio, newV: Ratio): Ratio {

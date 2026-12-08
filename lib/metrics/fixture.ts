@@ -32,7 +32,7 @@ export const fixture: Dataset = {
   sales: [
     { sale_id: "S1", sale_date: "2026-11-10", lead_id: "L1", model: "SUV", gross_profit: 1000 },
     { sale_id: "S2", sale_date: "2026-11-12", lead_id: "L6", model: "SUV", gross_profit: 1000 },
-    { sale_id: "S3", sale_date: "2026-11-15", lead_id: null, model: "SUV", gross_profit: 1000 }, // walk-in/unmatched
+    { sale_id: "S3", sale_date: "2026-11-15", lead_id: null, model: "SUV", gross_profit: 700 }, // walk-in/unmatched
     { sale_id: "S4", sale_date: "2026-11-15", lead_id: "L5", model: "Sedan", gross_profit: 1000 }, // unattributed lead
     { sale_id: "S5", sale_date: "2026-12-01", lead_id: "L4", model: "Sedan", gross_profit: 1000 }, // other month
   ],

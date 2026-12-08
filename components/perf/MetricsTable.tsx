@@ -1,14 +1,31 @@
 import { Info } from "@/components/Info";
-import { count, money, pct } from "@/lib/format";
-import type { Metrics } from "@/lib/metrics";
+import { count, money, pct, signedPct } from "@/lib/format";
+import type { FunnelMove, Metrics } from "@/lib/metrics";
 import { MIN_EVENTS } from "@/lib/why";
 import { SmallSample } from "@/components/why/parts";
 
-export interface MetricsRow { id: string; name: string; note?: string; m: Metrics }
+export interface MetricsRow { id: string; name: string; note?: string; m: Metrics; funnel: FunnelMove }
 
 // Spend and funnel counts for one month, one row per channel or campaign. Ratios built on fewer than 10 events are flagged.
-export function MetricsTable({ rows, total, caption }: { rows: MetricsRow[]; total: Metrics; caption: string }) {
-  const all: MetricsRow[] = [...rows, { id: "_total", name: "All attributed", m: total }];
+interface Props { rows: MetricsRow[]; total: Metrics; totalFunnel: FunnelMove; caption: string }
+
+function FunnelCell({ move }: { move: FunnelMove }) {
+  if (move.status === "not_enough_data") return <>not enough data</>;
+  if (move.status === "no_fall") return <>no step fell</>;
+  return (
+    <>
+      {move.steps.map((s) => (
+        <span key={s.key} className="block">
+          {s.label} {signedPct(s.change)}{s.small_sample && <SmallSample />}
+          <span className="block text-xs text-slate-500">{s.group}</span>
+        </span>
+      ))}
+    </>
+  );
+}
+
+export function MetricsTable({ rows, total, totalFunnel, caption }: Props) {
+  const all: MetricsRow[] = [...rows, { id: "_total", name: "All attributed", m: total, funnel: totalFunnel }];
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -34,6 +51,30 @@ export function MetricsTable({ rows, total, caption }: { rows: MetricsRow[]; tot
               <td className="pr-3 text-right tabular-nums">{money(m.cost_per_qualified_lead, 2)}{m.qualified < MIN_EVENTS && <SmallSample />}</td>
               <td className="pr-3 text-right tabular-nums">{money(m.cost_per_sale, 2)}{m.sales < MIN_EVENTS && <SmallSample />}</td>
               <td className="text-right tabular-nums">{pct(m.qualification_rate)}{m.leads < MIN_EVENTS && <SmallSample />}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {/* A second table so these columns stay on screen without sideways scrolling. */}
+      <table className="mt-4 w-full text-sm">
+        <caption className="sr-only">{caption}: gross profit and funnel movement</caption>
+        <thead>
+          <tr className="border-b text-left text-slate-600">
+            <th className="py-1 pr-3">Name</th>
+            <th className="pr-3 text-right">Attributed gross profit<Info term="attributed_gross_profit" label="Attributed gross profit" /></th>
+            <th className="pr-3 text-right">Gross profit / sale<Info term="gross_profit_per_sale" label="Gross profit / sale" /></th>
+            <th className="pr-3 text-right">Gross profit / ad dollar<Info term="gross_profit_per_ad_dollar" label="Gross profit / ad dollar" /></th>
+            <th>Largest step fall<Info term="funnel_move" label="Largest step fall" /></th>
+          </tr>
+        </thead>
+        <tbody>
+          {all.map(({ id, name, m, funnel }) => (
+            <tr key={id} className={`border-b border-slate-100 ${id === "_total" ? "font-semibold" : ""}`}>
+              <td className="py-1 pr-3">{name}</td>
+              <td className="pr-3 text-right tabular-nums">{money(m.attributed_gross_profit)}{m.sales < MIN_EVENTS && <SmallSample />}</td>
+              <td className="pr-3 text-right tabular-nums">{money(m.gross_profit_per_sale)}</td>
+              <td className="pr-3 text-right tabular-nums">{money(m.gross_profit_per_ad_dollar, 2)}</td>
+              <td className="py-1"><FunnelCell move={funnel} /></td>
             </tr>
           ))}
         </tbody>

@@ -1,8 +1,8 @@
 import {
-  decompose, detectOpportunities, modelMonths, monthOf, periodReport,
-  type Context, type Decomposition, type Metrics, type ModelMonth, type Opportunity, type PeriodReport, type Ratio,
+  decompose, detectOpportunities, funnelMove, modelMonths, monthOf, periodReport,
+  type Context, type Decomposition, type FunnelMove, type Metrics, type ModelMonth, type Opportunity, type PeriodReport, type Ratio,
 } from "@/lib/metrics";
-import { monthLabel, pct, plural } from "@/lib/format";
+import { money, monthLabel, pct, plural } from "@/lib/format";
 import { changeRows, pctChange, type ChangeRow } from "./changes";
 import { isSmallSample } from "./sample";
 
@@ -40,6 +40,7 @@ export interface WhyReport {
   new: PeriodReport;
   changes: ChangeRow[];
   decomposition: Decomposition;
+  funnel: { total: FunnelMove; by_channel: Record<string, FunnelMove>; by_campaign: Record<string, FunnelMove> };
   factors: FactorEvidence[]; // sorted by absolute share, largest first (input order when shares are withheld)
   campaigns: CampaignEvidence[]; // sorted by spend change, largest increase first
   unknowns: Unknown[];
@@ -105,11 +106,20 @@ export function buildWhy(ctx: Context, month: string, compareMonth = previousMon
     }];
   }).sort((a, b) => b.spend_change - a.spend_change);
 
+  // Both periods list every channel and campaign, so the old side always exists; the filter only guards the index type.
+  const moves = (before: Record<string, Metrics>, after: Record<string, Metrics>): Record<string, FunnelMove> =>
+    Object.fromEntries(Object.entries(after).flatMap(([id, n]) => (before[id] ? [[id, funnelMove(before[id], n)]] : [])));
+  const funnel = {
+    total: funnelMove(oldR.total, newR.total),
+    by_channel: moves(oldR.by_channel, newR.by_channel),
+    by_campaign: moves(oldR.by_campaign, newR.by_campaign),
+  };
+
   const changes = changeRows(oldR.total, newR.total);
   const models_old = modelMonths(ctx, compareMonth);
   const models_new = modelMonths(ctx, month);
   return {
-    month, compare_month: compareMonth, old: oldR, new: newR, changes, decomposition, factors, campaigns,
+    month, compare_month: compareMonth, old: oldR, new: newR, changes, decomposition, funnel, factors, campaigns,
     unknowns: buildUnknowns(oldR, newR, month, compareMonth),
     small_sample_labels: changes.filter((c) => c.small_sample).map((c) => c.label),
     models_old, models_new,
@@ -140,9 +150,9 @@ function buildUnknowns(oldR: PeriodReport, newR: PeriodReport, month: string, co
   });
   out.push({
     id: "unattributed_sales",
-    text: `${plural(newR.unattributed.sales, "sale")} in ${m} (${oldR.unattributed.sales} in ${c}) ${newR.unattributed.sales === 1 ? "is" : "are"} not linked to a campaign (walk-in or unmatched; the data cannot tell which). Cost per sale uses only attributed sales.`,
+    text: `${plural(newR.unattributed.sales, "sale")} in ${m} (${oldR.unattributed.sales} in ${c}) ${newR.unattributed.sales === 1 ? "is" : "are"} not linked to a campaign (walk-in or unmatched; the data cannot tell which). Cost per sale uses only attributed sales. Their gross profit, ${money(newR.unattributed.gross_profit)} in ${m} (${money(oldR.unattributed.gross_profit)} in ${c}), is not in any campaign or account figure.`,
   });
-  out.push({ id: "fees", text: "SEO and marketplace spend are program fees, not auction spend, so their cost per lead is not comparable with paid search or Meta." });
+  out.push({ id: "fees", text: "SEO and marketplace spend are program fees, not auction spend, so their cost per lead and gross profit per ad dollar are not comparable with paid search or Meta." });
   out.push({ id: "attribution", text: "Attribution is single-source: each lead belongs to one campaign. Other touchpoints are not visible." });
   out.push({ id: "not_cohort", text: "Rates are activity ratios within each month, not a cohort followed over time. An appointment this month may come from a lead created last month." });
   out.push({ id: "missing_data", text: "The data has nothing on competitors, pricing, incentives, staffing or lead response time. Any of them may be behind a change; this data cannot confirm or rule them out." });

@@ -13,6 +13,9 @@ function m(c: { spend: number; leads: number; qualified: number; appointments: n
     appointment_rate: safeDiv(c.appointments, c.qualified),
     show_rate: safeDiv(c.shown, c.appointments),
     close_rate: safeDiv(c.sales, c.shown),
+    attributed_gross_profit: 0,
+    gross_profit_per_sale: null,
+    gross_profit_per_ad_dollar: null,
   };
 }
 

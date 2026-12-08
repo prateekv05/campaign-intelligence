@@ -1,5 +1,6 @@
 export * from "./scope";
 export * from "./metrics";
+export * from "./funnel";
 export * from "./decompose";
 export * from "./report";
 export * from "./models";
