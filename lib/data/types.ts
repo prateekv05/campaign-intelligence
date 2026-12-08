@@ -40,6 +40,7 @@ export interface ValidationIssue {
   kind: IssueKind;
   message: string;
   action: "kept" | "excluded"; // we never drop silently
+  campaign_id?: string; // the row's campaign, when it has one
 }
 
 // Counts the product must show (docs/DATA_SPEC.md caveats).

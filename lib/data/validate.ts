@@ -22,7 +22,8 @@ export class IssueLog {
   constructor(private readonly file: string) {}
 
   add(rec: CsvRecord | null, kind: IssueKind, message: string, action: "kept" | "excluded") {
-    this.issues.push({ file: this.file, line: rec?.line ?? null, kind, message, action });
+    const campaign_id = rec?.values.campaign_id || undefined;
+    this.issues.push({ file: this.file, line: rec?.line ?? null, kind, message, action, campaign_id });
   }
 
   date(rec: CsvRecord, col: string): string | null {

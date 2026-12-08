@@ -8,6 +8,7 @@ Landing (`/`): plain-language introduction with a "Try it" link to Why. Static, 
 3. **Opportunities.** Up to three cards with the rule that fired and source numbers.
 4. **Ask.** Free-form question; answer with claims, evidence, unknowns.
 5. **Decisions.** Simulator, approve/reject with reason, log, before/after.
+6. **Data sources (`/sources`).** Simulated. One card per source (ad platforms, SEO and marketplace invoices, web analytics, CRM, DMS, inventory system) with files, row counts, date range, validation issues and a disabled Connect button; then where records fail to join. ad_spend is split by channel; all campaigns.csv rows sit under ad platforms. No sync times or success messages.
 
 States: loading, AI unavailable (show deterministic results), verification failed, no data, small sample.
 Banner on every screen: "Synthetic data: Summit Motors is fictional."

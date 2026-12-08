@@ -16,6 +16,7 @@ P0, core: CSV load; metric engine; five-part "why" flow (what changed, contribut
 P1: landing page; dashboard; funnel; three detected opportunities; free-form analyst.
 P2: budget simulator; decision log; before/after view; CSV upload.
 Out: live ad, CRM or DMS integrations; automated budget changes; multi-dealership; login.
+The `/sources` screen is a simulation of where each file would come from. Nothing is connected; live integrations remain out of scope.
 
 ## Acceptance criteria
 - Metrics match `eval/answer_key.json` (counts exact, money within $0.01).

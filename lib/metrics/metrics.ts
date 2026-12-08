@@ -85,15 +85,17 @@ export interface Unattributed {
   gross_profit: number; // gross profit on those sales
 }
 
+// Sales that reach no campaign through lead_id: no lead, a lead we do not have, or a lead with no campaign.
+export const unlinkedSales = (ctx: Context) =>
+  ctx.data.sales.filter((s) => s.lead_id === null || (ctx.leadCampaign.get(s.lead_id) ?? null) === null);
+
 export function unattributedInMonth(ctx: Context, month: string): Unattributed {
-  const { data, leadCampaign } = ctx;
+  const { data } = ctx;
   const leads = data.leads.filter((l) => monthOf(l.created_date) === month && l.campaign_id === null).length;
   const leads_status_blank = data.leads.filter(
     (l) => monthOf(l.created_date) === month && l.campaign_id !== null && l.status === null,
   ).length;
-  const unmatched = data.sales.filter(
-    (s) => monthOf(s.sale_date) === month && (s.lead_id === null || (leadCampaign.get(s.lead_id) ?? null) === null),
-  );
+  const unmatched = unlinkedSales(ctx).filter((s) => monthOf(s.sale_date) === month);
   const gross_profit = unmatched.reduce((sum, s) => sum + s.gross_profit, 0);
   return { leads, leads_status_blank, sales: unmatched.length, gross_profit };
 }
