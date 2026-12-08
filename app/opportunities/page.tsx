@@ -45,7 +45,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6">
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">Opportunities</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Opportunities</h1>
         <MonthPicker months={months} selected={month} compare={previousMonth(month)} />
         <p className="text-sm text-slate-600">
           Three fixed rules check every campaign and vehicle model. {plural(r.opportunities.length, "finding")} fired for {monthLabel(month)};

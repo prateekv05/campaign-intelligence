@@ -68,7 +68,7 @@ export default function Sources() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Data sources</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Data sources</h1>
         <p className="text-sm text-slate-600">
           Where each dataset would come from at a real dealership. Nothing here is connected. Counts and dates come from the synthetic CSV files, counting rows that passed validation.
         </p>

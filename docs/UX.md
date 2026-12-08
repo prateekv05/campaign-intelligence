@@ -1,5 +1,5 @@
 # Look
-Left sidebar (top block on narrow screens), white cards on a warm gradient, dark green accent. Colours and shared shapes live in app/globals.css.
+Left sidebar (top block on narrow screens), white cards on a flat warm off-white, dark green accent, Instrument Sans on every screen. Colours and shared shapes live in app/globals.css.
 
 # Screens
 Landing (`/`): plain-language introduction with a "Try it" link to Why. Static, no sidebar.

@@ -27,7 +27,7 @@ export default async function Decisions({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-8">
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">Decisions</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Decisions</h1>
         <MonthPicker months={months} selected={month} submitLabel="Set baseline" />
       </header>
       <DecisionsView month={month} campaigns={campaigns} history={history} />

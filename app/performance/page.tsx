@@ -45,7 +45,7 @@ export default async function Performance({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-3">
       <header className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">Performance</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Performance</h1>
         <MonthPicker months={months} selected={month} compare={previousMonth(month)} />
         <p className="text-sm text-slate-600">
           {n}, with {o} for comparison. Rates are activity ratios within each month, not a cohort followed over time. Attribution is single-source: the campaign on the lead.

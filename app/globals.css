@@ -10,14 +10,14 @@
 }
 
 body {
-  background:
-    radial-gradient(520px 340px at 55% 0, #f8dcc4, transparent),
-    radial-gradient(420px 380px at 95% 25%, #d3eee3, transparent),
-    radial-gradient(360px 360px at 0 65%, #fbeec2, transparent),
-    var(--color-canvas);
-  background-attachment: fixed;
+  background: var(--color-canvas);
   min-height: 100vh;
   accent-color: var(--color-brand);
+}
+
+/* One typeface everywhere; the font itself is loaded in app/layout.tsx. */
+@theme inline {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer components {
@@ -26,6 +26,9 @@ body {
   .btn-primary { @apply rounded-full bg-brand px-4 py-1.5 text-white disabled:opacity-50; }
   .field { @apply rounded-xl border border-slate-300 bg-white; }
 }
+
+.small-sample-note { display: none; }
+main:has([data-small-sample]) .small-sample-note { display: block; }
 
 /* Landing page entrance: runs once, and not at all for people who ask for less motion. */
 @media (prefers-reduced-motion: no-preference) {

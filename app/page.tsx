@@ -1,9 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Instrument_Sans } from "next/font/google";
 import { SyntheticBanner } from "@/components/SyntheticBanner";
-
-const font = Instrument_Sans({ subsets: ["latin"] });
 
 // Every image is a screenshot of this app, so it shows synthetic data only. Retake them if the screens change.
 const FEATURES = [
@@ -45,8 +42,8 @@ function Heading({ kicker, title, rest }: { kicker: string; title: string; rest:
 // Landing page for someone arriving cold. Static: it loads no data and calls no model.
 export default function Landing() {
   return (
-    <div className={`${font.className} min-h-screen overflow-x-clip bg-canvas`}>
-      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4">
+    <div className="min-h-screen overflow-x-clip">
+      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-6 md:py-8">
         <p className="font-bold">Campaign Copilot</p>
         <nav className="flex items-center gap-4">
           <a href="#how" className="hidden text-sm text-slate-600 hover:text-slate-900 sm:block">How it works</a>
@@ -67,7 +64,7 @@ export default function Landing() {
         </section>
 
         <div className="rise mx-auto mt-12 max-w-6xl px-3 [animation-delay:150ms] sm:px-5">
-          <div className="rounded-3xl bg-linear-to-br from-[#cfe3da] via-[#e8e4f0] to-[#f8c9a8] p-3 shadow-xl shadow-slate-900/5 sm:p-10">
+          <div className="rounded-3xl bg-brand/10 p-3 shadow-xl shadow-slate-900/5 sm:p-10">
             <div className="mb-3 flex gap-2 sm:mb-6" aria-hidden>
               {[0, 1, 2].map((i) => <span key={i} className="size-3 rounded-full bg-white/80" />)}
             </div>

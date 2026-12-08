@@ -34,7 +34,7 @@ export function ClientDraft({ initial, month }: { initial: string; month: string
       <textarea
         id="draft" rows={14} value={text}
         onChange={(e) => { setText(e.target.value); setApproved(false); setCopied(null); }}
-        className="w-full field p-2 font-mono text-sm"
+        className="w-full field p-2 text-sm"
       />
       <div className="flex flex-wrap gap-2 text-sm">
         <button type="button" onClick={() => setApproved(true)} disabled={approved} className="btn-primary">
